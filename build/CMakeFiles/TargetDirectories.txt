@@ -1,0 +1,3 @@
+/home/kipruto/G4StartProjects/HelloWorld/build/CMakeFiles/HelloWorld.dir
+/home/kipruto/G4StartProjects/HelloWorld/build/CMakeFiles/edit_cache.dir
+/home/kipruto/G4StartProjects/HelloWorld/build/CMakeFiles/rebuild_cache.dir
