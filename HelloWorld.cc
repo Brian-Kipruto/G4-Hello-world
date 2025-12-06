@@ -1,47 +1,61 @@
 #include "G4RunManagerFactory.hh"
 #include "G4UImanager.hh"
+#include "G4UIExecutive.hh" //this header file is needed for visualization
+#include "G4VisExecutive.hh"//this one too
 
 #include "DetectorConstruction.hh"
 #include "ActionInitialization.hh"
+#include "FTFP_BERT.hh"
 
-#include "FTFP_BERT.hh" // <--- pre packaged physics list hence no need for physics.cc and .hh for this project
+int main(int argc, char** argv)
+{
+  // 1. DETECT INTERACTIVE MODE
+  // If no arguments are provided (just ./HelloWorld), we assume Interactive Mode.
+  G4UIExecutive* ui = nullptr;
+  if (argc == 1) {
+    ui = new G4UIExecutive(argc, argv);
+  }
 
-int main(int argc, char**argv){
-    // --- A. Create the Run Manager ---
-  // G4RunManagerFactory will check if your computer supports Multithreading.
-  // It returns a pointer to the appropriate manager.
-  auto* runManager = G4RunManagerFactory::CreateRunManager();
+  // 2. CREATE RUN MANAGER (SERIAL MODE)
+  // We explicitly ask for SerialOnly to ensure we get ONE csv file.
+  auto* runManager = G4RunManagerFactory::CreateRunManager(G4RunManagerType::SerialOnly);
 
-  // --- B. Detector Construction ---
-  // We instantiate your class and pass the pointer to the Run Manager.
+  // 3. INITIALIZATION (Same as before)
   runManager->SetUserInitialization(new DetectorConstruction);
-
-  // --- C. Physics List ---
-  // We instantiate the reference list directly. No custom class needed!
-  auto* physicsList = new FTFP_BERT;
-  runManager->SetUserInitialization(physicsList);
-
-  // --- D. Action Initialization ---
-  // This sets up the PrimaryGenerator (your gun).
+  runManager->SetUserInitialization(new FTFP_BERT);
   runManager->SetUserInitialization(new ActionInitialization);
-
-  // --- E. Initialize the Kernel ---
-  // This constructs the particles, physics tables, and geometry.
+  
   runManager->Initialize();
 
-  // --- F. Get the UI Manager ---
-  // This pointer allows us to send string commands to GEANT4, just like
-  // typing in the terminal.
+  // 4. VISUALIZATION MANAGER
+  // We create this *after* initialization.
+  G4VisManager* visManager = new G4VisExecutive;
+  visManager->Initialize();
+
+  // 5. PROCESS COMMANDS
   G4UImanager* UImanager = G4UImanager::GetUIpointer();
 
-  // --- G. Run the Simulation ---
-  // We commanded 1000 events in your proposal.
-  // BeamOn starts the run.
-  UImanager->ApplyCommand("/run/beamOn 1000");
+  if (ui) {
+    // --- INTERACTIVE MODE ---
+    // If we are here, the user didn't provide arguments.
+    // We execute a macro called "vis.mac" to set up the camera/colors.
+    UImanager->ApplyCommand("/control/execute vis.mac");
+    
+    // Then we start the session (this opens the Qt window).
+    ui->SessionStart();
+    
+    delete ui;
+  }
+  else {
+    // --- BATCH MODE ---
+    // If the user provided a macro (e.g., ./HelloWorld run.mac), we run it.
+    G4String command = "/control/execute ";
+    G4String fileName = argv[1];
+    UImanager->ApplyCommand(command + fileName);
+  }
 
-  // --- H. Cleanup ---
-  // Deleting the runManager deletes all the other classes we passed to it
-  // (Detector, Physics, Actions).
+  // 6. CLEANUP
+  delete visManager;
   delete runManager;
 
   return 0;

@@ -10,58 +10,40 @@
 #include "G4SystemOfUnits.hh"
 #include "Randomize.hh"
 
-//----As usual first our constructor----
-
-PrimaryGeneratorAction::PrimaryGeneratorAction():G4VUserPrimaryGeneratorAction(),
-fParticleGun(nullptr)//remember, we always initialize pointers as nullptr(safe)
+// --- Constructor ---
+PrimaryGeneratorAction::PrimaryGeneratorAction()
+: G4VUserPrimaryGeneratorAction(),
+  fParticleGun(nullptr)
 {
-    //Here we have another pointer "new"
-    //The new keyword tells the compiler to allocate memory for a G4ParticleGun
-    //object on the heap. It returns the address of that new memory block.
-    //that address is then stored in our creaated pointer fParticleGun.
+  G4int n_particle = 1;
+  fParticleGun  = new G4ParticleGun(n_particle);
 
-    G4int n_particle = 1;
-    fParticleGun = new G4ParticleGun(n_particle);
-
-    //1. now we select the particle type wwe want
-    //we ask G4ParticleTable to find the definition of "gamma"
-    //G4ParticleTable::G4ParticleTable::GetParticleTable(); returns a pointerto the global table
-
-    G4ParticleTable*partTable = G4ParticleTable::GetParticleTable(); //partTable is a pointer to the G4ParticleTable object
-    G4String partName;
-    G4ParticleDefinition* particle = partTable->FindParticle(partName="gamma"); //particle is a pointer to the G4ParticleDefinition object
+  // 1. Select Particle Type: Electron (e-)
+  G4ParticleTable* particleTable = G4ParticleTable::GetParticleTable();
+  G4String particleName;
+  G4ParticleDefinition* particle
+    = particleTable->FindParticle(particleName="e-");
     
-    // We have another pointer in the next line (->) the arrow operator
-    //since fParticleGun is a pointer(an address), we cant use the dot(.)
-    //to call methods. we have to use the arroe
-    //"fParticleGun->Set---"means, go to the address stored in fParticleGun,
-    //access the object there, and call its set function
-    fParticleGun->SetParticleDefinition(particle);
+  fParticleGun->SetParticleDefinition(particle);
+  
+  // 2. Energy: 10 MeV
+  fParticleGun->SetParticleEnergy(100.0 * MeV);
 
-    fParticleGun->SetParticleEnergy(10.0*MeV);//just setting particle energy
+  // 3. Direction: Along +Z axis
+  fParticleGun->SetParticleMomentumDirection(G4ThreeVector(0.,0.,1.));
 
-    fParticleGun->SetParticleMomentumDirection(G4ThreeVector(0,0,1));//direction along Z axis
-
-    fParticleGun->SetParticlePosition(G4ThreeVector(0,0,-50*cm));//position set at -50cm on the z axis
+  // 4. Position: Start at -50 cm
+  fParticleGun->SetParticlePosition(G4ThreeVector(0.,0.,-50.*cm));
 }
 
-//----The Destructor----
-PrimaryGeneratorAction::~PrimaryGeneratorAction(){
-    //we used the new "Keyword" to create the particle gun, we have to clean it up
-    //the delete keyword/pointer comes into play
-    //"delete" goes to the address that is stored in fParticleGun and frees that memory
-    //if this is not done, that memory stays occupied forever and we have a memory leak
-
-    delete fParticleGun;
+// --- Destructor ---
+PrimaryGeneratorAction::~PrimaryGeneratorAction()
+{
+  delete fParticleGun;
 }
 
-
-//---Generating the primaries---
-/*We had this public method in .hh. Its called at the beginning of every event.
-"Event" is a pointer to the empty event object G4 just created.
-We tell our gun to generate the vertex(position/momentum) and attach it
-to the event pointed to by "Event"*/
-
-void PrimaryGeneratorAction::GeneratePrimaries(G4Event*Event){
-    fParticleGun->GeneratePrimaryVertex(Event);
+// --- GeneratePrimaries Method ---
+void PrimaryGeneratorAction::GeneratePrimaries(G4Event* anEvent)
+{
+  fParticleGun->GeneratePrimaryVertex(anEvent);
 }

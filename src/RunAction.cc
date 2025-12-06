@@ -20,7 +20,8 @@ RunAction::RunAction():G4UserRunAction(){
   
   // 5. Create Columns
   // We only need one column for now: Energy
-  analysisManager->CreateNtupleDColumn("Energy_MeV"); // "D" means Double (decimal number)
+  analysisManager->CreateNtupleDColumn("Energy_MeV"); // This is coliumn 0 the "D" here means Double (decimal number)
+  analysisManager->CreateNtupleDColumn("Flux_per_cm2"); //This is column 1
   
   // 6. Finish the setup
   analysisManager->FinishNtuple();

@@ -15,8 +15,9 @@ class EventAction: public G4UserEventAction{
 
     private:
     // We need the ID number of our "EnergyDep" collection.
-    // We'll look it up once and store it here to make things faster.
+    // We'll look it up once and store it here to make things faster.Same for the flux ID. 
     G4int fEdepHCID;
+    G4int fFluxHCID;
 };
 
 #endif

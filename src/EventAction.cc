@@ -8,7 +8,8 @@
 
 EventAction::EventAction()
 : G4UserEventAction(),
-  fEdepHCID(-1) // Initialize to -1 (meaning "not found yet")
+  fEdepHCID(-1), // Initialize to -1 (meaning "not found yet")
+  fFluxHCID(-1)
 {}
 
 EventAction::~EventAction()
@@ -16,40 +17,38 @@ EventAction::~EventAction()
 
 void EventAction::EndOfEventAction(const G4Event* event)
 {
-  // 1. Find the Collection ID (only if we haven't found it yet)
+  // 1. Find Collection IDs
   if (fEdepHCID == -1) {
-    // We look for the name we gave it in DetectorConstruction: 
-    // Name of MFD ("DetectorMFD") + / + Name of Scorer ("EnergyDep")
     fEdepHCID = G4SDManager::GetSDMpointer()->GetCollectionID("DetectorMFD/EnergyDep");
+    fFluxHCID = G4SDManager::GetSDMpointer()->GetCollectionID("DetectorMFD/CellFlux"); // <--- NEW
   }
 
-  // 2. Get the "Hits Collection of This Event" (HCE)
+  // 2. Get Hits Collection
   G4HCofThisEvent* hce = event->GetHCofThisEvent();
-  if (!hce) return; // Safety check: if no hits collection, stop here.
+  if (!hce) return;
 
-  // 3. Get the specific Hits Map for our Energy Scorer
-  // We have to "cast" it to the right type (G4THitsMap<G4double>).
-  auto* hitsMap = static_cast<G4THitsMap<G4double>*>(hce->GetHC(fEdepHCID));
+  // 3. Get Hit Maps
+  auto* edepMap = static_cast<G4THitsMap<G4double>*>(hce->GetHC(fEdepHCID));
+  auto* fluxMap = static_cast<G4THitsMap<G4double>*>(hce->GetHC(fFluxHCID)); // <--- NEW
 
-  // 4. Sum up the energy
-  // The map contains all hits. For a simple box, there's usually just one entry,
-  // but to be safe, we loop through the map.
+  // 4. Sum Energy
   G4double totalEdep = 0.0;
-  
-  // 'map' is the internal C++ map. We iterate over it.
-  for (auto pair : *(hitsMap->GetMap())) {
-    G4double energy = *(pair.second); // Get the energy value
-    totalEdep += energy;
+  for (auto pair : *(edepMap->GetMap())) {
+    totalEdep += *(pair.second);
   }
 
-  // 5. Fill the CSV
-  // If we have energy (or even if it's 0), write it to the file.
+  // 5. Sum Flux (NEW)
+  G4double totalFlux = 0.0;
+  for (auto pair : *(fluxMap->GetMap())) {
+    totalFlux += *(pair.second);
+  }
+
+  // 6. Fill CSV
   auto analysisManager = G4AnalysisManager::Instance();
-  
-  // Fill Column 0 (Energy_MeV)
-  // We convert to MeV to be sure of the units.
   analysisManager->FillNtupleDColumn(0, totalEdep / MeV);
   
-  // Finish the row (like pressing "Enter" in Excel)
+  // For Flux, we divide by 1 cm^2 to normalize units, though the scorer does this logic internally based on volume
+  analysisManager->FillNtupleDColumn(1, totalFlux / (1.0/cm2)); // <--- NEW
+  
   analysisManager->AddNtupleRow();
 }
