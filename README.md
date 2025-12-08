@@ -88,6 +88,13 @@ Here is what I got. I collected data on 2 fronts, the energy deposited in the de
 
 **key finding** - This data validated the graded Z theory. at 10 MeV, the shield was highly effective while at 100 MeV, there was a ""shower of x-rays" confirming that a 1cm high Z layer is insufficient for such high energies leading to the creation of a cascade of secondary electrons. 
 
+<img src="./Images/10_MeV.jpeg" alt="1000 electrons at 10MeV (mono-energetic)" width="500"/>
+
+<img src="./Images/100_MeV.jpeg" alt="1000 electrons at 100 MeV(Mono-energetic)" width="500"/>
+
+<img src="./Images/Pe_Pb_Al_shield_configuration.jpeg" alt="Pe/PB/Al shield configuration" width="500"/>
+
+
 ## 5. Conclusion: paving the way for novel Graded-Z architectures
 
 This "Hello world" shielding sim project serves asa foundation to my creating of a "virtual design tool". By intergrating a more built upon version of this with machine learning, I intend to build a discovery platform that would be capable of identifying novel, non-intuitive shielding architectures that human intuition might overlook. 
