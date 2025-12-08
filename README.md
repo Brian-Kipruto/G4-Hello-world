@@ -94,6 +94,9 @@ Here is what I got. I collected data on 2 fronts, the energy deposited in the de
 
 <img src="./Images/Pe_Pb_Al_shield_configuration.jpeg" alt="Pe/PB/Al shield configuration" width="500"/>
 
+(A graph of the flux vs incident energy would look like this)
+<img src="./Images/graph1.png" alt="Pe/PB/Al shield configuration" width="500"/>
+
 
 ## 5. Conclusion: paving the way for novel Graded-Z architectures
 
