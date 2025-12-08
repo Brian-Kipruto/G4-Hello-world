@@ -15,10 +15,8 @@ ActionInitialization::~ActionInitialization(){
 }
 
 void ActionInitialization::Build()const{
-    //theres another pointer here
-    //we create an instance for the PrimaryGeneratorAction
-    //we then pass the pointer to SetUserAction.
-    //G4 will take ownership of this pointer and delete it later.
+    /*theres another pointer here we create an instance for the PrimaryGeneratorAction we then pass the pointer to SetUserAction.
+    G4 will take ownership of this pointer and delete it later.*/
     SetUserAction(new PrimaryGeneratorAction);
     SetUserAction (new RunAction);
     SetUserAction (new EventAction);

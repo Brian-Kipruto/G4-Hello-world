@@ -18,7 +18,7 @@ PrimaryGeneratorAction::PrimaryGeneratorAction()
   G4int n_particle = 1;
   fParticleGun  = new G4ParticleGun(n_particle);
 
-  // 1. Select Particle Type: Electron (e-)
+  //Particle Type: Electron (e-)
   G4ParticleTable* particleTable = G4ParticleTable::GetParticleTable();
   G4String particleName;
   G4ParticleDefinition* particle
@@ -26,13 +26,13 @@ PrimaryGeneratorAction::PrimaryGeneratorAction()
     
   fParticleGun->SetParticleDefinition(particle);
   
-  // 2. Energy: 10 MeV
+  // Energy: 10 MeV
   fParticleGun->SetParticleEnergy(100.0 * MeV);
 
-  // 3. Direction: Along +Z axis
+  //Direction: Along +Z axis
   fParticleGun->SetParticleMomentumDirection(G4ThreeVector(0.,0.,1.));
 
-  // 4. Position: Start at -50 cm
+  // Position: Start at -50 cm
   fParticleGun->SetParticlePosition(G4ThreeVector(0.,0.,-50.*cm));
 }
 

@@ -31,9 +31,8 @@ DetectorConstruction::~DetectorConstruction()
 // --- Construct Method ---
 G4VPhysicalVolume* DetectorConstruction::Construct()
 {
-  // 1. Get Materials (The Robust Way)
-  // We use FindOrBuildMaterial directly here. It finds them or creates them.
-  // This PREVENTS the "Material not found" crash.
+  // Getting Materials
+  // We using FindOrBuildMaterial directly
   G4NistManager* nist = G4NistManager::Instance();
   
   G4Material* air = nist->FindOrBuildMaterial("G4_AIR");
@@ -41,24 +40,23 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
   G4Material* polyethylene = nist->FindOrBuildMaterial("G4_POLYETHYLENE"); 
   G4Material* aluminum = nist->FindOrBuildMaterial("G4_Al");
 
-  // Safety check
   if (!air || !lead || !polyethylene || !aluminum) {
     G4Exception("DetectorConstruction", "001", FatalException, "Material not found in NIST DB!");
   }
 
-  // 2. World Volume
+  // World Volume
   G4Box* solidWorld = new G4Box("SolidWorld", 1.0*m, 1.0*m, 1.0*m);
   G4LogicalVolume* logicWorld = new G4LogicalVolume(solidWorld, air, "LogicWorld");
   G4VPhysicalVolume* physWorld = 
     new G4PVPlacement(0, G4ThreeVector(), logicWorld, "PhysWorld", 0, false, 0);
 
-  // 3. The Graded-Z Shield (3 Layers)
+  // The Graded-Z Shield (3 Layers)
   // Structure: Polyethylene (Front) -> Lead (Middle) -> Aluminum (Back)
   
-  G4double sizeXY = 25.0 * cm; // 50cm full width
-  G4double thick1 = 3.0 * cm;  // PE
-  G4double thick2 = 1.0 * cm;  // Pb
-  G4double thick3 = 1.0 * cm;  // Al
+  G4double sizeXY = 25.0 * cm;
+  G4double thick1 = 3.0 * cm;  
+  G4double thick2 = 1.0 * cm;  
+  G4double thick3 = 1.0 * cm;  
 
   // -- Layer 1: Polyethylene --
   G4Box* solidLayer1 = new G4Box("SolidLayer1", sizeXY, sizeXY, 0.5 * thick1);

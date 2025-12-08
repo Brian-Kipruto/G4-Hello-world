@@ -23,32 +23,32 @@ void EventAction::EndOfEventAction(const G4Event* event)
     fFluxHCID = G4SDManager::GetSDMpointer()->GetCollectionID("DetectorMFD/CellFlux"); // <--- NEW
   }
 
-  // 2. Get Hits Collection
+  // Hits Collection
   G4HCofThisEvent* hce = event->GetHCofThisEvent();
   if (!hce) return;
 
-  // 3. Get Hit Maps
+  // Get Hit Maps
   auto* edepMap = static_cast<G4THitsMap<G4double>*>(hce->GetHC(fEdepHCID));
   auto* fluxMap = static_cast<G4THitsMap<G4double>*>(hce->GetHC(fFluxHCID)); // <--- NEW
 
-  // 4. Sum Energy
+  // Sum Energy
   G4double totalEdep = 0.0;
   for (auto pair : *(edepMap->GetMap())) {
     totalEdep += *(pair.second);
   }
 
-  // 5. Sum Flux (NEW)
+  //Sum Flux
   G4double totalFlux = 0.0;
   for (auto pair : *(fluxMap->GetMap())) {
     totalFlux += *(pair.second);
   }
 
-  // 6. Fill CSV
+  //Fill CSV
   auto analysisManager = G4AnalysisManager::Instance();
   analysisManager->FillNtupleDColumn(0, totalEdep / MeV);
   
-  // For Flux, we divide by 1 cm^2 to normalize units, though the scorer does this logic internally based on volume
-  analysisManager->FillNtupleDColumn(1, totalFlux / (1.0/cm2)); // <--- NEW
+  // For Flux, I am dividing by 1 cm^2 to normalize units, though the scorer does this logic internally based on volume
+  analysisManager->FillNtupleDColumn(1, totalFlux / (1.0/cm2));
   
   analysisManager->AddNtupleRow();
 }
