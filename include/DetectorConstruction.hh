@@ -1,7 +1,7 @@
-// This class will have 2 main jobs, 
-// construct(): method will build the "stuff"-the materials(Pb, air)& geometry
-//ConstructSDandField: this method will make the "stuff do sth".I will attach
-// scorers and the G4MultiFunctionalDetctor to the Detector volume here.
+/*This class will have 2 main jobs, 
+construct(): method will build the "stuff"-the materials(Pb, air)& geometry
+ConstructSDandField: this method will make the "stuff do sth".I will attach
+scorers and the G4MultiFunctionalDetctor to the Detector volume here.*/
 
 #ifndef DetectorConstruction_h
 #define DetectorConstruction_h
@@ -15,19 +15,18 @@
 class G4PhysicalVolume;
 class G4LogicalVolume;
 
-//The detector construction class is inherited from the G4VUserDetectorConstruction
 
 class DetectorConstruction : public G4VUserDetectorConstruction{
     public: // remember that public methods are callable by other classes like the G4RunManager
         DetectorConstruction();
         virtual ~DetectorConstruction();
 
-        //this is an example of polymorphism. G4VUser detector has a mandatory construct method
-        //that we will have to override when defining our own construct method
-        //in our child detector construction class.
-        //G4RunManager will call this methodat the beginning of the sim to get the
-        //complete "constructed geometry."
-        //It returns a pointer to the world physical volume
+        /*this is an example of polymorphism. G4VUser detector has a mandatory construct method
+        that we will have to override when defining our own construct method
+        in our child detector construction class.
+        G4RunManager will call this methodat the beginning of the sim to get the
+        complete "constructed geometry."
+        It returns a pointer to the world physical volume*/
         virtual G4VPhysicalVolume* Construct();
         virtual void ConstructSDandField();
 
