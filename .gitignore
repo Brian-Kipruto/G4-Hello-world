@@ -5,7 +5,7 @@ cmake-build-debug/
 
 .vscode/
 
-# compiled binaries (just in case)
+# compiled binaries
 *.o
 *.a
 *.so
@@ -13,10 +13,9 @@ cmake-build-debug/
 *.dll
 *.exe
 
-#Ignore System Files
+#System Files
 .DS_Store
 
-# 5. Optional: Ignore Data files if they get huge
-# *.root
-# *.csv 
-# (Keep the CSVs commented out if you want to share your results!)
+#Data files if they get huge
+*.root
+*.csv 
